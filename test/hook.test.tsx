@@ -75,21 +75,23 @@ describe('useScrollAnchor', () => {
 
   it("restores scrollTop on mount when a saved anchor's item exists", () => {
     const store = createAnchorStore(createMemoryAdapter(), { ttlMs: 10_000 })
-    const saved: Anchor = { key: 'item-a', offset: 20, scrollTop: 500, savedAt: 1000 }
-
+    const saved: Anchor = { key: 'item-a', offset: 20, scrollTop: 500, savedAt: Date.now() }
     store.save('/test', 'main', saved)
 
-    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function () {
-      if (this.dataset.anchorKey === 'item-a') {
-        return { top: 20, bottom: 120 } as DOMRect
-      }
-      return { top: 0, bottom: 500 } as DOMRect
-    })
+    const spy = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockImplementation(function (this: HTMLElement) {
+        if (this.dataset.anchorKey === 'item-a') {
+          return { top: 520, bottom: 620 } as DOMRect   // 500px below the container top
+        }
+        return { top: 0, bottom: 500 } as DOMRect
+      })
 
     const { container } = render(<TestComponent store={store} />)
     const scrollContainer = container.firstElementChild as HTMLDivElement
 
     expect(scrollContainer.scrollTop).toBe(500)
+    spy.mockRestore()
   })
 
   it("does nothing when the saved anchor's item is missing", () => {
