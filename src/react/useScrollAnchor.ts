@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { captureAnchor, restoreAnchor } from '../dom/anchor-dom'
+import { captureAnchor } from '../dom/anchor-dom'
 import { createAnchorStore, createSessionAdapter, type AnchorStore } from '../core/storage'
 import { restore } from '../dom/restore'
 
@@ -52,6 +52,8 @@ export function useScrollAnchor<T extends HTMLElement>(
   return () => {
     disposed = true
     cancelRestore()
+    const anchor = captureAnchor(el)
+    if (anchor) store.save(locationKey, scopeId, anchor)
     stopSaving()
   }
 }, [locationKey, scopeId, store, timeoutMs])

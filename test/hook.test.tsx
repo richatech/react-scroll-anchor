@@ -106,4 +106,30 @@ describe('useScrollAnchor', () => {
 
     expect(scrollContainer.scrollTop).toBe(123)
   })
+
+  it('captures the latest anchor synchronously on unmount', () => {
+    const store = createAnchorStore(createMemoryAdapter(), { ttlMs: 10_000 })
+    const { container, unmount } = render(<TestComponent store={store} />)
+    const scrollContainer = container.firstElementChild as HTMLDivElement
+    const item = scrollContainer.firstElementChild as HTMLDivElement
+
+    vi.spyOn(scrollContainer, 'getBoundingClientRect').mockReturnValue({
+      top: 0,
+    } as DOMRect)
+    vi.spyOn(item, 'getBoundingClientRect').mockReturnValue({
+      top: -40,
+      bottom: 60,
+    } as DOMRect)
+    scrollContainer.scrollTop = 500
+
+    fireEvent.scroll(scrollContainer)
+    unmount()
+
+    expect(store.load('/test', 'main', 1000)).toEqual({
+      key: 'item-a',
+      offset: -40,
+      scrollTop: 500,
+      savedAt: 1000,
+    })
+  })
 })
