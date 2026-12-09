@@ -1,0 +1,6 @@
+{
+  "installCommand": "npm ci && npm ci --prefix demo",
+  "buildCommand": "npm run build --prefix demo",
+  "outputDirectory": "demo/dist",
+  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+}
